@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopdey — Give it. Get it. Loop it.</title>
+<meta name="description" content="Loopdey gives away free items across Nigeria. Pay delivery only, earn Loop points, get airtime and vouchers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#" data-nav="home">
+    <span class="brand-mark">∞</span>
+    <span class="brand-name">LOOPDEY</span>
+  </a>
+
+  <nav class="nav" id="nav">
+    <button data-nav="browse" class="nav-link">Browse</button>
+    <button data-nav="donate" class="nav-link">Donate</button>
+    <button data-nav="rewards" class="nav-link">Rewards</button>
+    <button data-nav="profile" class="nav-link">Profile</button>
+    <a href="/admin" class="nav-link hidden" id="adminNav">Admin</a>
+  </nav>
+
+  <div class="topbar-right">
+    <button class="points-chip" id="pointsChip" data-nav="rewards" title="Your Loop points">
+      <span class="dot"></span><b id="pointsChipValue">0</b><span class="pts">LP</span>
+    </button>
+    <button class="btn btn-green btn-sm" id="loginBtn">Log in</button>
+    <button class="btn btn-ghost btn-sm hidden" id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ================= HOME ================= -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="pill"><span class="dot"></span> Free items · Pay delivery only</div>
+        <h1>GIVE IT.<br>GET IT.<br><span class="txt-green">LOOP IT.</span></h1>
+        <p class="lede">Loopdey moves things you no longer need to people who need them. You give, you earn Loop points, you get airtime, movie tickets and Bolt vouchers.</p>
+        <div class="hero-actions">
+          <button class="btn btn-green" data-nav="browse">Find free stuff</button>
+          <button class="btn btn-outline" data-nav="donate">Donate an item</button>
+        </div>
+        <div class="hero-stats">
+          <div><b>18,400+</b><span>items looped</span></div>
+          <div><b>7</b><span>categories</span></div>
+          <div><b>₦0</b><span>price of items</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <img class="hero-photo" src="hero.jpg" alt="Young people in Lagos passing on clothes, shoes and books for free">
+        <div class="hero-badge hero-badge-a">
+          <b>₦0</b><span>item price</span>
+        </div>
+        <div class="hero-badge hero-badge-b">
+          <span class="dot"></span><b>18,400+</b><span>loops done</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div class="strip-track">
+        <span>👟 Shoes</span><span>📚 Books</span><span>👕 Clothes</span><span>🎒 Bags</span><span>🧸 Toys</span><span>🎧 Gadgets</span><span>🏠 Household</span>
+        <span>👟 Shoes</span><span>📚 Books</span><span>👕 Clothes</span><span>🎒 Bags</span><span>🧸 Toys</span><span>🎧 Gadgets</span><span>🏠 Household</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div>
+          <span class="kicker">HOW IT WORKS</span>
+          <h2>THREE MOVES. THAT'S THE LOOP.</h2>
+        </div>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step-num">01</span>
+          <h3>Spot it</h3>
+          <p>Scroll the feed. Everything is free. Filter by shoes, books, clothes, bags, toys, gadgets or household items.</p>
+        </article>
+        <article class="step">
+          <span class="step-num">02</span>
+          <h3>Claim it</h3>
+          <p>Tap claim, pay the small delivery fee in Naira, add your drop-off spot. Loopdey picks it up and brings it to you.</p>
+        </article>
+        <article class="step">
+          <span class="step-num">03</span>
+          <h3>Loop it back</h3>
+          <p>Done with it? Donate it again and stack Loop points for airtime, movie tickets and Bolt vouchers.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="banner">
+        <div class="banner-copy">
+          <span class="kicker">THE POINT SYSTEM</span>
+          <h2>GOOD DEEDS PAY.</h2>
+          <p>Every donation earns Loop points. Points turn into things you already spend money on.</p>
+          <button class="btn btn-green" data-nav="rewards">See rewards</button>
+        </div>
+        <div class="banner-grid">
+          <div class="reward-mini"><span>📱</span><b>Airtime</b><small>300 LP</small></div>
+          <div class="reward-mini"><span>🎬</span><b>Movie voucher</b><small>800 LP</small></div>
+          <div class="reward-mini"><span>🚕</span><b>Bolt voucher</b><small>900 LP</small></div>
+          <div class="reward-mini"><span>📶</span><b>Data bundle</b><small>600 LP</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BROWSE ================= -->
+  <section class="view hidden" id="view-browse">
+    <div class="page-head">
+      <span class="kicker">THE FEED</span>
+      <h1>FREE RIGHT NOW</h1>
+      <p class="lede">No price on any item. You only pay delivery, in Naira.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="categoryChips"></div>
+      <input class="search" id="searchInput" type="search" placeholder="Search items…">
+    </div>
+
+    <div class="grid-head">
+      <span id="resultCount">0 items</span>
+      <span class="muted">Loop points on every claim · +20 LP</span>
+    </div>
+
+    <div class="item-grid" id="itemGrid"></div>
+  </section>
+
+  <!-- ================= DONATE ================= -->
+  <section class="view hidden" id="view-donate">
+    <div class="page-head">
+      <span class="kicker">GIVE SOMETHING</span>
+      <h1>DONATE. EARN LOOP POINTS.</h1>
+      <p class="lede">List an item in under a minute. We pick it up from your door.</p>
+    </div>
+
+    <div class="donate-layout">
+      <form class="card form" id="donateForm">
+        <label>What is it?
+          <input name="title" required maxlength="60" placeholder="e.g. White Nike Air Force 1">
+        </label>
+
+        <div class="two-col">
+          <label>Category
+            <select name="category" id="donateCategory" required></select>
+          </label>
+          <label>Condition
+            <select name="condition" required>
+              <option>New</option>
+              <option selected>Like new</option>
+              <option>Good</option>
+              <option>Fair</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="two-col">
+          <label>Size / detail
+            <input name="size" maxlength="24" placeholder="e.g. EU 42, 260 pages, M">
+          </label>
+          <label>Pickup area
+            <input name="city" required maxlength="30" placeholder="e.g. Yaba">
+          </label>
+        </div>
+
+        <label>Photo of the item (optional)
+          <input type="file" name="photo" id="donatePhoto" accept="image/*">
+        </label>
+        <div class="photo-preview hidden" id="photoPreview">
+          <img alt="Your item photo">
+          <button type="button" class="btn btn-outline btn-sm" id="removePhoto">Remove photo</button>
+        </div>
+
+        <label>Emoji for the card (used when there is no photo)
+          <select name="emoji" id="donateEmoji"></select>
+        </label>
+
+        <div class="points-preview">
+          <span>You earn</span>
+          <b id="donatePoints">120 LP</b>
+          <small>Base 100 LP + 20 LP condition bonus</small>
+        </div>
+
+        <button class="btn btn-green btn-block" type="submit">List item &amp; earn points</button>
+        <p class="form-note" id="donateNote"></p>
+      </form>
+
+      <aside class="side-card">
+        <span class="kicker">WHY IT IS WORTH IT</span>
+        <h3>Points stack fast.</h3>
+        <ul class="ticks">
+          <li>100 LP for every item you list</li>
+          <li>+20 LP when the item is like new</li>
+          <li>+20 LP when you claim an item</li>
+          <li>Streaks and badges boost your level</li>
+        </ul>
+        <div class="mini-lead">
+          <div class="avatar" id="leadAvatar">🙂</div>
+          <div>
+            <b>Loop Leaderboard</b>
+            <small>Top donors this week</small>
+          </div>
+        </div>
+        <ol class="leaders" id="leaders"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= REWARDS ================= -->
+  <section class="view hidden" id="view-rewards">
+    <div class="page-head">
+      <span class="kicker">SPEND YOUR POINTS</span>
+      <h1>REWARDS</h1>
+      <p class="lede">Loop points turn into airtime, data, food, movie tickets and Bolt rides.</p>
+    </div>
+
+    <div class="balance-card">
+      <div>
+        <span class="kicker light">YOUR BALANCE</span>
+        <div class="balance"><b id="balanceValue">0</b><span>LP</span></div>
+        <p class="muted-light" id="balanceHint">Log in to use your points.</p>
+      </div>
+      <div class="level-box">
+        <div class="level-row">
+          <span id="levelName">LOOP ROOKIE</span>
+          <span id="levelNext" class="muted-light">300 LP to next level</span>
+        </div>
+        <div class="bar"><i id="levelBar"></i></div>
+        <div class="badges" id="badgeRow"></div>
+      </div>
+    </div>
+
+    <div class="item-grid rewards-grid" id="rewardGrid"></div>
+  </section>
+
+  <!-- ================= PROFILE ================= -->
+  <section class="view hidden" id="view-profile">
+    <div class="page-head">
+      <span class="kicker">YOU</span>
+      <h1>YOUR LOOP</h1>
+      <p class="lede">Everything you gave, everything you got.</p>
+    </div>
+
+    <div class="profile-card">
+      <div class="avatar big" id="profileAvatar">🙂</div>
+      <div class="profile-id">
+        <h2 id="profileName">Guest</h2>
+        <p class="muted" id="profileMeta">Log in to track your loop</p>
+        <div class="profile-stats">
+          <div><b id="statGiven">0</b><span>given</span></div>
+          <div><b id="statGot">0</b><span>claimed</span></div>
+          <div><b id="statPoints">0</b><span>LP earned</span></div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="profileLoginBtn">Account</button>
+    </div>
+
+    <div class="two-panel">
+      <div class="card">
+        <h3 class="card-title">Items you gave</h3>
+        <div id="givenList" class="list"></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Deliveries &amp; claims</h3>
+        <div id="orderList" class="list"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="brand small"><span class="brand-mark">∞</span><span class="brand-name">LOOPDEY</span></div>
+  <p class="muted">Give it. Get it. Loop it. · Lagos launch · ₦ Naira</p>
+</footer>
+
+<nav class="mobile-nav">
+  <button class="nav-link" data-nav="browse"><span class="mi">👀</span>Browse</button>
+  <button class="nav-link" data-nav="donate"><span class="mi">➕</span>Donate</button>
+  <button class="nav-link" data-nav="rewards"><span class="mi">🎁</span>Rewards</button>
+  <button class="nav-link" data-nav="profile"><span class="mi">🙂</span>Profile</button>
+</nav>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
