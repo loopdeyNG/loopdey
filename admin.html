@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopdey Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .admin-wrap{max-width:1240px;margin:0 auto;padding:32px 30px 80px}
+  .admin-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+  .admin-head h1{font-size:clamp(28px,4vw,44px)}
+  .admin-head .spacer{margin-left:auto}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:30px}
+  .stat{background:linear-gradient(160deg,var(--surface),#0a0d0c);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .stat span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .stat b{display:block;font-family:var(--font-display);font-size:30px;color:var(--green);margin-top:8px}
+  .panel{background:linear-gradient(160deg,var(--surface),#0a0d0c);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:22px;overflow:auto}
+  .panel h2{font-size:18px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+  td b{font-weight:800}
+  .tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .tag.ok{border-color:rgba(0,227,107,.5);color:var(--green);background:rgba(0,227,107,.1)}
+  .tag.warn{border-color:rgba(255,193,61,.45);color:#ffc13d;background:rgba(255,193,61,.1)}
+  .mini-btn{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800}
+  .mini-btn:hover{border-color:var(--green);color:var(--green)}
+  .empty-row{padding:22px;text-align:center;color:var(--muted-2);font-size:13px;border:1px dashed var(--line);border-radius:12px}
+  .login-box{max-width:420px;margin:80px auto;background:linear-gradient(165deg,#141817,#0a0d0c);border:1px solid var(--line);border-radius:22px;padding:30px}
+  .login-box h1{font-size:26px;margin-bottom:8px}
+  .login-box p{color:var(--muted);font-size:13.5px}
+  .login-box label{display:flex;flex-direction:column;gap:8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:16px}
+  .login-box input{background:#0a0d0c;border:1px solid var(--line);border-radius:11px;padding:13px 15px;color:#fff;font-size:15px;outline:none}
+  .login-box input:focus{border-color:var(--green)}
+  .login-box .btn{width:100%;margin-top:20px}
+  .err{color:#ff7a7a;font-size:13px;min-height:18px;margin-top:12px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">∞</span>
+    <span class="brand-name">LOOPDEY</span>
+  </a>
+  <span class="pill" style="margin:0 0 0 8px">Admin</span>
+  <div class="topbar-right">
+    <a class="btn btn-ghost btn-sm" href="/">Back to site</a>
+    <button class="btn btn-green btn-sm hidden" id="adminLogout">Log out</button>
+  </div>
+</header>
+
+<main>
+  <div id="adminApp" class="admin-wrap">
+    <div class="panel"><p class="muted">Loading admin…</p></div>
+  </div>
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>
