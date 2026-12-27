@@ -13,8 +13,14 @@ module.exports = async function (req, res) {
   out.databaseSetting = dbUrl ? 'set' : 'missing';
   out.secretSetting = process.env.LOOPDEY_SECRET ? 'set' : 'missing';
   out.settingsSeen = Object.keys(process.env)
-    .filter((k) => /^(DATABASE|POSTGRES|PG|NEON|LOOPDEY|PUBLIC_URL|PAYSTACK)/.test(k))
+    .filter((k) => /^(DATABASE|POSTGRES|PG|NEON|LOOPDEY|PUBLIC_URL|PAYSTACK|TRANSFER)/.test(k))
     .sort();
+  out.transferSetting =
+    (process.env.TRANSFER_BANK ? 'bank set' : 'bank missing') +
+    ', ' +
+    (process.env.TRANSFER_ACCOUNT_NUMBER ? 'number set' : 'number missing') +
+    ', ' +
+    (process.env.TRANSFER_ACCOUNT_NAME ? 'name set' : 'name missing');
 
   try {
     const { handler } = require('../server.js');
