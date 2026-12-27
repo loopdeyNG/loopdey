@@ -30,7 +30,10 @@ function readConfig() {
   }
   return {
     paystackSecretKey: process.env.PAYSTACK_SECRET_KEY || file.paystackSecretKey || '',
-    publicUrl: process.env.PUBLIC_URL || file.publicUrl || ''
+    publicUrl: process.env.PUBLIC_URL || file.publicUrl || '',
+    transferBank: process.env.TRANSFER_BANK || file.transferBank || '',
+    transferAccountNumber: process.env.TRANSFER_ACCOUNT_NUMBER || file.transferAccountNumber || '',
+    transferAccountName: process.env.TRANSFER_ACCOUNT_NAME || file.transferAccountName || ''
   };
 }
 
@@ -42,6 +45,15 @@ function paystackMode() {
   const key = paystackKey();
   if (!key) return 'off';
   return key.indexOf('sk_live_') === 0 ? 'live' : 'test';
+}
+
+/* The Loopdey bank account that takes direct transfers. */
+function transferAccount() {
+  const c = readConfig();
+  const bank = String(c.transferBank || '').trim();
+  const number = String(c.transferAccountNumber || '').replace(/\s+/g, '');
+  const name = String(c.transferAccountName || '').trim();
+  return { bank, number, name, ready: !!(bank && number && name) };
 }
 
 /* The address the payer comes back to. Uses the public URL when set,
@@ -589,6 +601,47 @@ async function handleApi(req, res, pathname) {
       });
     }
 
+    /* Pay the delivery fee by direct bank transfer to the Loopdey account. */
+    if (method === 'POST' && parts[2] === 'transfer') {
+      if (!user) return sendJson(res, 401, { error: 'Log in first.' });
+      const item = db.items.find((i) => i.id === parts[1]);
+      if (!item) return sendJson(res, 404, { error: 'Item not found.' });
+      if (item.status === 'claimed') return sendJson(res, 409, { error: 'Someone already claimed this.' });
+      const address = String(body.address || '').trim();
+      if (!address) return sendJson(res, 400, { error: 'Add a drop-off point.' });
+      const acc = transferAccount();
+      if (!acc.ready) {
+        return sendJson(res, 503, { error: 'Bank transfer is not switched on yet. The Loopdey account details are missing.' });
+      }
+
+      const reference = 'LPD-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+      const order = {
+        id: uid('o'),
+        code: reference,
+        reference,
+        userId: user.id,
+        itemId: item.id,
+        title: item.title,
+        emoji: item.emoji,
+        fee: item.fee,
+        address,
+        note: String(body.note || ''),
+        status: 'awaiting_transfer',
+        mode: 'transfer',
+        channel: 'bank transfer',
+        date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
+        createdAt: now()
+      };
+      db.orders.unshift(order);
+      await save();
+
+      return sendJson(res, 200, {
+        reference,
+        order: { code: order.code, fee: order.fee, status: order.status },
+        bank: { bank: acc.bank, number: acc.number, name: acc.name }
+      });
+    }
+
     return sendJson(res, 404, { error: 'Unknown items route.' });
   }
 
@@ -716,9 +769,9 @@ async function handleApi(req, res, pathname) {
         items: db.items.length,
         available: db.items.filter((i) => i.status === 'available').length,
         claimed: db.items.filter((i) => i.status === 'claimed').length,
-        orders: db.orders.filter((o) => o.status !== 'pending').length,
-        pending: db.orders.filter((o) => o.status === 'pending').length,
-        revenue: db.orders.filter((o) => o.status !== 'pending').reduce((s, o) => s + o.fee, 0),
+        orders: db.orders.filter((o) => o.status === 'paid').length,
+        pending: db.orders.filter((o) => o.status !== 'paid').length,
+        revenue: db.orders.filter((o) => o.status === 'paid').reduce((s, o) => s + o.fee, 0),
         redemptions: db.redemptions.length,
         pointsOut: db.redemptions.reduce((s, r) => s + r.cost, 0)
       });
@@ -769,6 +822,33 @@ async function handleApi(req, res, pathname) {
         };
       });
       return sendJson(res, 200, { orders: rows });
+    }
+
+    /* Staff mark a direct transfer as received. The claim then completes. */
+    if (what === 'orders' && method === 'POST' && parts[3] === 'confirm') {
+      const code = decodeURIComponent(parts[2] || '');
+      const order = db.orders.find((o) => o.code === code || o.reference === code);
+      if (!order) return sendJson(res, 404, { error: 'Order not found.' });
+      if (order.status === 'paid') return sendJson(res, 200, { ok: true, already: true });
+
+      const item = db.items.find((i) => i.id === order.itemId);
+      if (item && item.status === 'available') {
+        item.status = 'claimed';
+        item.claimedBy = order.userId;
+        item.claimedAt = now();
+      }
+      order.status = 'paid';
+      order.paidAt = now();
+      order.channel = order.channel || 'bank transfer';
+      order.confirmedBy = user.id;
+
+      const payer = db.users.find((u) => u.id === order.userId);
+      if (payer) {
+        payer.points += 20;
+        payer.earned += 20;
+      }
+      await save();
+      return sendJson(res, 200, { ok: true, order: { code: order.code, status: order.status } });
     }
 
     if (what === 'items' && method === 'POST' && parts[3] === 'status') {
