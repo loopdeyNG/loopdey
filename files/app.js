@@ -373,6 +373,7 @@
       '<p class="muted" style="margin:12px 0 0">You pay on Paystack. Test card: 4084 0840 8408 4081 · any future date · CVV 408 · PIN 0000 · OTP 123456.</p>' +
       '<div class="modal-actions">' +
         '<button class="btn btn-outline" data-close>Not now</button>' +
+        '<button class="btn btn-outline" id="transferBtn">Bank transfer</button>' +
         '<button class="btn btn-green" id="payBtn">Pay ' + money(item.fee) + '</button>' +
       '</div>'
     );
@@ -395,6 +396,55 @@
         btn.disabled = false;
         btn.textContent = 'Pay ' + money(item.fee);
       });
+    });
+
+    /* Direct transfer to the Loopdey account. Staff confirm the money later. */
+    $('#transferBtn').addEventListener('click', function () {
+      var addr = $('#claimAddress').value.trim();
+      if (!addr) { toast('Add a drop-off point'); return; }
+      var tBtn = $('#transferBtn');
+      tBtn.disabled = true;
+      tBtn.textContent = 'Please wait…';
+
+      api('/items/' + encodeURIComponent(item.id) + '/transfer', {
+        method: 'POST',
+        body: { address: addr, note: $('#claimNote').value.trim() }
+      }).then(function (data) {
+        showTransfer(data);
+      }).catch(function (err) {
+        toast(err.message);
+        tBtn.disabled = false;
+        tBtn.textContent = 'Bank transfer';
+      });
+    });
+  }
+
+  function showTransfer(data) {
+    var b = data.bank || {};
+    openModal(
+      '<div class="pill" style="margin-bottom:16px"><span class="dot"></span> Bank transfer</div>' +
+      '<h3>Send ' + money(data.order.fee) + '</h3>' +
+      '<p>Transfer the delivery fee to the Loopdey account below. We hold the item for you until the money shows.</p>' +
+      '<div class="modal-row"><span>Bank</span><b>' + esc(b.bank) + '</b></div>' +
+      '<div class="modal-row"><span>Account number</span><b>' + esc(b.number) + '</b></div>' +
+      '<div class="modal-row"><span>Account name</span><b>' + esc(b.name) + '</b></div>' +
+      '<div class="modal-row"><span>Amount</span><b style="color:var(--green)">' + money(data.order.fee) + '</b></div>' +
+      '<div class="modal-row"><span>Put this in the remark</span><b>' + esc(data.reference) + '</b></div>' +
+      '<p class="muted" style="margin:12px 0 0">The remark helps us find your money fast. We confirm payments during the day, usually within 30 minutes.</p>' +
+      '<div class="modal-actions">' +
+        '<button class="btn btn-outline" id="copyAcctBtn">Copy account number</button>' +
+        '<button class="btn btn-green" data-close>I have sent it</button>' +
+      '</div>'
+    );
+
+    $('#copyAcctBtn').addEventListener('click', function () {
+      var text = String(b.number || '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('Account number copied.'); })
+          .catch(function () { toast('Account number: ' + text); });
+        return;
+      }
+      toast('Account number: ' + text);
     });
   }
 
