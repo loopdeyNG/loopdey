@@ -122,6 +122,7 @@
           '<td>' + (paid ? '<span class="tag ok">paid</span>' : '<span class="tag warn">unpaid</span>') +
             (ord.channel ? '<br><small class="muted">' + esc(ord.channel) + '</small>' : '') + '</td>' +
           '<td>' + esc(ord.date) + '</td>' +
+          '<td>' + (paid ? '' : '<button class="mini-btn" data-confirm="' + esc(ord.code) + '">Mark money in</button>') + '</td>' +
         '</tr>';
       });
 
@@ -145,7 +146,7 @@
           table(['Item', 'Category', 'Donor', 'Pickup', 'Delivery', 'Status', ''], itemRows, 'No items yet.') +
         '</div>' +
         '<div class="panel"><h2>Deliveries</h2>' +
-          table(['Order', 'Item', 'Claimer', 'Drop-off', 'Fee', 'Payment', 'Date'], orderRows, 'No deliveries yet.') +
+          table(['Order', 'Item', 'Claimer', 'Drop-off', 'Fee', 'Payment', 'Date', ''], orderRows, 'No deliveries yet.') +
         '</div>';
 
       app.addEventListener('click', handleClick);
@@ -168,6 +169,18 @@
         toast('100 LP added.');
         render();
       }).catch(function (err) { toast(err.message); });
+      return;
+    }
+
+    var confirmBtn = e.target.closest('[data-confirm]');
+    if (confirmBtn) {
+      if (!window.confirm('Has the money landed in the Loopdey account for ' + confirmBtn.dataset.confirm + '?')) return;
+      api('/admin/orders/' + encodeURIComponent(confirmBtn.dataset.confirm) + '/confirm', { method: 'POST' })
+        .then(function () {
+          toast('Marked as paid.');
+          render();
+        })
+        .catch(function (err) { toast(err.message); });
       return;
     }
 
